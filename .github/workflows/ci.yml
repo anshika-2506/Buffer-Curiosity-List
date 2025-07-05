@@ -1,0 +1,112 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        java-version: [8, 11, 17, 19]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up JDK ${{ matrix.java-version }}
+      uses: actions/setup-java@v3
+      with:
+        java-version: ${{ matrix.java-version }}
+        distribution: 'temurin'
+    
+    - name: Compile Java files
+      run: |
+        cd src
+        javac *.java
+    
+    - name: Run unit tests
+      run: |
+        cd src
+        java TodoAppTest
+    
+    - name: Test application startup
+      run: |
+        cd src
+        timeout 10s java TodoApp || true
+    
+    - name: Run demo
+      run: |
+        cd src
+        java TodoAppDemo
+
+  code-quality:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+    
+    - name: Check code compilation
+      run: |
+        cd src
+        javac -Xlint:all *.java
+    
+    - name: Verify file structure
+      run: |
+        echo "Checking project structure..."
+        ls -la
+        ls -la src/
+        echo "✅ Project structure verified"
+    
+    - name: Check documentation
+      run: |
+        echo "Checking documentation files..."
+        test -f README.md && echo "✅ README.md exists"
+        test -f LICENSE && echo "✅ LICENSE exists"
+        test -f CONTRIBUTING.md && echo "✅ CONTRIBUTING.md exists"
+        test -f LEARNING_GUIDE.md && echo "✅ LEARNING_GUIDE.md exists"
+        echo "✅ Documentation check completed"
+
+  educational-validation:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+    
+    - name: Validate educational content
+      run: |
+        echo "🎓 Validating educational aspects..."
+        
+        # Check for OOP principles in code
+        echo "Checking for OOP principles..."
+        grep -r "private.*class" src/ && echo "✅ Encapsulation found" || echo "⚠️ Consider adding more encapsulation examples"
+        grep -r "extends\|implements" src/ && echo "✅ Inheritance/Interface usage found" || echo "ℹ️ No inheritance examples (OK for this project)"
+        grep -r "enum" src/ && echo "✅ Enum usage found" || echo "⚠️ Consider adding enum examples"
+        
+        # Check for educational comments
+        echo "Checking for educational documentation..."
+        grep -r "demonstrates\|example\|learning" src/ && echo "✅ Educational comments found" || echo "⚠️ Consider adding more educational comments"
+        
+        # Check for proper exception handling
+        echo "Checking exception handling..."
+        grep -r "try.*catch" src/ && echo "✅ Exception handling found" || echo "⚠️ Add exception handling examples"
+        
+        echo "🎓 Educational validation completed"

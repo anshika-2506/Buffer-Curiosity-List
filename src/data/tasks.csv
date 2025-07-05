@@ -1,0 +1,5 @@
+# TodoApp Data File - Do not edit manually
+# Format: id,title,description,completed,priority,dueDate,createdDate
+1,Study Java OOP Concepts,"Review encapsulation, inheritance, polymorphism, and abstraction",true,HIGH,2024-07-10,2025-07-05
+2,Complete BTech Assignment,Finish the Java TodoApp project,false,HIGH,2025-07-08,2025-07-05
+3,Buy groceries,"Milk, bread, eggs, vegetables",false,MEDIUM,2025-07-06,2025-07-05
