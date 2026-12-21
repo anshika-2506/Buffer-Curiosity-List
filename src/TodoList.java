@@ -1,271 +1,346 @@
+
 import java.util.*;
 import java.util.stream.Collectors;
+import java.time.LocalDate;
 
 /**
- * TodoList class manages a collection of Task objects
- * This class demonstrates composition (has-a relationship) and collection management
- * It provides methods to perform CRUD operations on tasks
+ * TodoList class manages a collection of Task objects.
+ *
+ * Demonstrates:
+ * - Composition (Has-A relationship)
+ * - Encapsulation
+ * - Collection Framework
+ * - Java Streams and Lambda Expressions
+ * - CRUD Operations
+ * - Sorting and Filtering
  */
 public class TodoList {
-    // Private field - using ArrayList to store tasks
-    private List<Task> tasks;
-    
+
+    private final List<Task> tasks;
+
     // Constructor
     public TodoList() {
         this.tasks = new ArrayList<>();
     }
-    
+
+    // ==================== ADD TASK ====================
+
     /**
-     * Add a new task to the list
-     * @param task The task to add
-     * @return true if task was added successfully
+     * Add an existing task to the list.
      */
     public boolean addTask(Task task) {
-        if (task != null) {
-            tasks.add(task);
-            return true;
+        if (task == null) {
+            return false;
         }
-        return false;
+
+        tasks.add(task);
+        return true;
     }
-    
+
     /**
-     * Create and add a new task with title and description
-     * @param title Task title
-     * @param description Task description
-     * @return The created task
+     * Create and add a task using title and description.
      */
     public Task addTask(String title, String description) {
         Task task = new Task(title, description);
         tasks.add(task);
         return task;
     }
-    
+
     /**
-     * Create and add a new task with all parameters
-     * @param title Task title
-     * @param description Task description
-     * @param priority Task priority
-     * @param dueDate Task due date
-     * @return The created task
+     * Create and add a task with priority and due date.
      */
-    public Task addTask(String title, String description, Task.Priority priority, java.time.LocalDate dueDate) {
+    public Task addTask(
+            String title,
+            String description,
+            Task.Priority priority,
+            LocalDate dueDate) {
+
         Task task = new Task(title, description, priority, dueDate);
         tasks.add(task);
         return task;
     }
-    
+
+    // ==================== REMOVE TASK ====================
+
     /**
-     * Remove a task by ID
-     * @param taskId The ID of the task to remove
-     * @return true if task was found and removed
+     * Remove a task using its unique ID.
      */
     public boolean removeTask(int taskId) {
         return tasks.removeIf(task -> task.getId() == taskId);
     }
-    
+
     /**
-     * Find a task by ID
-     * @param taskId The ID of the task to find
-     * @return The task if found, null otherwise
+     * Remove all completed tasks.
      */
-    public Task findTaskById(int taskId) {
-        return tasks.stream()
-                   .filter(task -> task.getId() == taskId)
-                   .findFirst()
-                   .orElse(null);
+    public int removeCompletedTasks() {
+        int initialSize = tasks.size();
+
+        tasks.removeIf(Task::isCompleted);
+
+        return initialSize - tasks.size();
     }
-    
+
     /**
-     * Toggle completion status of a task
-     * @param taskId The ID of the task to toggle
-     * @return true if task was found and toggled
-     */
-    public boolean toggleTaskCompletion(int taskId) {
-        Task task = findTaskById(taskId);
-        if (task != null) {
-            task.toggleCompletion();
-            return true;
-        }
-        return false;
-    }
-    
-    /**
-     * Get all tasks
-     * @return List of all tasks (defensive copy)
-     */
-    public List<Task> getAllTasks() {
-        return new ArrayList<>(tasks); // Return defensive copy
-    }
-    
-    /**
-     * Get completed tasks only
-     * @return List of completed tasks
-     */
-    public List<Task> getCompletedTasks() {
-        return tasks.stream()
-                   .filter(Task::isCompleted)
-                   .collect(Collectors.toList());
-    }
-    
-    /**
-     * Get pending (incomplete) tasks only
-     * @return List of pending tasks
-     */
-    public List<Task> getPendingTasks() {
-        return tasks.stream()
-                   .filter(task -> !task.isCompleted())
-                   .collect(Collectors.toList());
-    }
-    
-    /**
-     * Get tasks by priority
-     * @param priority The priority to filter by
-     * @return List of tasks with specified priority
-     */
-    public List<Task> getTasksByPriority(Task.Priority priority) {
-        return tasks.stream()
-                   .filter(task -> task.getPriority() == priority)
-                   .collect(Collectors.toList());
-    }
-    
-    /**
-     * Search tasks by title or description
-     * @param searchTerm The term to search for
-     * @return List of tasks matching the search term
-     */
-    public List<Task> searchTasks(String searchTerm) {
-        if (searchTerm == null || searchTerm.trim().isEmpty()) {
-            return new ArrayList<>();
-        }
-        
-        String lowerSearchTerm = searchTerm.toLowerCase().trim();
-        return tasks.stream()
-                   .filter(task -> 
-                       task.getTitle().toLowerCase().contains(lowerSearchTerm) ||
-                       (task.getDescription() != null && 
-                        task.getDescription().toLowerCase().contains(lowerSearchTerm)))
-                   .collect(Collectors.toList());
-    }
-    
-    /**
-     * Get total number of tasks
-     * @return Total task count
-     */
-    public int getTotalTaskCount() {
-        return tasks.size();
-    }
-    
-    /**
-     * Get number of completed tasks
-     * @return Completed task count
-     */
-    public int getCompletedTaskCount() {
-        return (int) tasks.stream().filter(Task::isCompleted).count();
-    }
-    
-    /**
-     * Get number of pending tasks
-     * @return Pending task count
-     */
-    public int getPendingTaskCount() {
-        return getTotalTaskCount() - getCompletedTaskCount();
-    }
-    
-    /**
-     * Check if the todo list is empty
-     * @return true if no tasks exist
-     */
-    public boolean isEmpty() {
-        return tasks.isEmpty();
-    }
-    
-    /**
-     * Clear all tasks
+     * Remove all tasks from the list.
      */
     public void clearAllTasks() {
         tasks.clear();
     }
-    
+
+    // ==================== SEARCH TASK ====================
+
     /**
-     * Remove all completed tasks
-     * @return Number of tasks removed
+     * Find a task using its ID.
      */
-    public int removeCompletedTasks() {
-        int initialSize = tasks.size();
-        tasks.removeIf(Task::isCompleted);
-        return initialSize - tasks.size();
+    public Task findTaskById(int taskId) {
+        return tasks.stream()
+                .filter(task -> task.getId() == taskId)
+                .findFirst()
+                .orElse(null);
     }
-    
+
     /**
-     * Get tasks sorted by priority (High -> Medium -> Low)
-     * @return List of tasks sorted by priority
+     * Search tasks by title or description.
+     */
+    public List<Task> searchTasks(String searchTerm) {
+
+        if (searchTerm == null || searchTerm.isBlank()) {
+            return new ArrayList<>();
+        }
+
+        String keyword = searchTerm.trim().toLowerCase();
+
+        return tasks.stream()
+                .filter(task ->
+                        task.getTitle().toLowerCase().contains(keyword) ||
+                        (task.getDescription() != null &&
+                         task.getDescription().toLowerCase().contains(keyword)))
+                .collect(Collectors.toList());
+    }
+
+    // ==================== UPDATE TASK ====================
+
+    /**
+     * Toggle completion status of a task.
+     */
+    public boolean toggleTaskCompletion(int taskId) {
+
+        Task task = findTaskById(taskId);
+
+        if (task == null) {
+            return false;
+        }
+
+        task.toggleCompletion();
+        return true;
+    }
+
+    // ==================== GET TASKS ====================
+
+    /**
+     * Get all tasks.
+     */
+    public List<Task> getAllTasks() {
+        return new ArrayList<>(tasks);
+    }
+
+    /**
+     * Get completed tasks.
+     */
+    public List<Task> getCompletedTasks() {
+        return tasks.stream()
+                .filter(Task::isCompleted)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get pending tasks.
+     */
+    public List<Task> getPendingTasks() {
+        return tasks.stream()
+                .filter(task -> !task.isCompleted())
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tasks based on priority.
+     */
+    public List<Task> getTasksByPriority(Task.Priority priority) {
+
+        if (priority == null) {
+            return new ArrayList<>();
+        }
+
+        return tasks.stream()
+                .filter(task -> task.getPriority() == priority)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get overdue tasks.
+     */
+    public List<Task> getOverdueTasks() {
+        LocalDate today = LocalDate.now();
+
+        return tasks.stream()
+                .filter(task -> !task.isCompleted())
+                .filter(task -> task.getDueDate() != null)
+                .filter(task -> task.getDueDate().isBefore(today))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tasks due today.
+     */
+    public List<Task> getTasksDueToday() {
+        LocalDate today = LocalDate.now();
+
+        return tasks.stream()
+                .filter(task -> !task.isCompleted())
+                .filter(task -> today.equals(task.getDueDate()))
+                .collect(Collectors.toList());
+    }
+
+    // ==================== SORTING ====================
+
+    /**
+     * Sort tasks by priority (High -> Medium -> Low).
      */
     public List<Task> getTasksSortedByPriority() {
+
+        Map<Task.Priority, Integer> priorityOrder = Map.of(
+                Task.Priority.HIGH, 1,
+                Task.Priority.MEDIUM, 2,
+                Task.Priority.LOW, 3
+        );
+
         return tasks.stream()
-                   .sorted((t1, t2) -> {
-                       // Custom comparator for priority
-                       Map<Task.Priority, Integer> priorityOrder = Map.of(
-                           Task.Priority.HIGH, 1,
-                           Task.Priority.MEDIUM, 2,
-                           Task.Priority.LOW, 3
-                       );
-                       return priorityOrder.get(t1.getPriority())
-                                         .compareTo(priorityOrder.get(t2.getPriority()));
-                   })
-                   .collect(Collectors.toList());
+                .sorted(Comparator.comparingInt(
+                        task -> priorityOrder.getOrDefault(
+                                task.getPriority(), Integer.MAX_VALUE)))
+                .collect(Collectors.toList());
     }
-    
+
     /**
-     * Get tasks sorted by creation date (newest first)
-     * @return List of tasks sorted by creation date
+     * Sort tasks by creation date (newest first).
      */
     public List<Task> getTasksSortedByDate() {
         return tasks.stream()
-                   .sorted((t1, t2) -> t2.getCreatedDate().compareTo(t1.getCreatedDate()))
-                   .collect(Collectors.toList());
+                .sorted(Comparator.comparing(
+                        Task::getCreatedDate,
+                        Comparator.reverseOrder()))
+                .collect(Collectors.toList());
     }
-    
+
     /**
-     * Get summary statistics
-     * @return String containing task statistics
+     * Sort tasks alphabetically by title.
+     */
+    public List<Task> getTasksSortedByTitle() {
+        return tasks.stream()
+                .sorted(Comparator.comparing(
+                        Task::getTitle,
+                        String.CASE_INSENSITIVE_ORDER))
+                .collect(Collectors.toList());
+    }
+
+    // ==================== STATISTICS ====================
+
+    public int getTotalTaskCount() {
+        return tasks.size();
+    }
+
+    public int getCompletedTaskCount() {
+        return (int) tasks.stream()
+                .filter(Task::isCompleted)
+                .count();
+    }
+
+    public int getPendingTaskCount() {
+        return getTotalTaskCount() - getCompletedTaskCount();
+    }
+
+    public int getOverdueTaskCount() {
+        return getOverdueTasks().size();
+    }
+
+    public boolean isEmpty() {
+        return tasks.isEmpty();
+    }
+
+    /**
+     * Calculate task completion percentage.
+     */
+    public double getCompletionRate() {
+
+        if (tasks.isEmpty()) {
+            return 0.0;
+        }
+
+        return (double) getCompletedTaskCount()
+                / getTotalTaskCount() * 100;
+    }
+
+    /**
+     * Generate detailed task statistics.
      */
     public String getStatistics() {
-        int total = getTotalTaskCount();
-        int completed = getCompletedTaskCount();
-        int pending = getPendingTaskCount();
-        
-        if (total == 0) {
-            return "No tasks in your todo list.";
+
+        if (tasks.isEmpty()) {
+            return "\n========== TASK STATISTICS ==========\n" +
+                   "No tasks available.\n" +
+                   "=====================================";
         }
-        
-        double completionRate = (double) completed / total * 100;
-        
+
         return String.format(
-            "Task Statistics:\n" +
-            "  Total Tasks: %d\n" +
-            "  Completed: %d\n" +
-            "  Pending: %d\n" +
-            "  Completion Rate: %.1f%%",
-            total, completed, pending, completionRate
+                "\n========== TASK STATISTICS ==========\n" +
+                "Total Tasks       : %d\n" +
+                "Completed Tasks   : %d\n" +
+                "Pending Tasks     : %d\n" +
+                "Overdue Tasks     : %d\n" +
+                "Completion Rate   : %.1f%%\n" +
+                "=====================================",
+                getTotalTaskCount(),
+                getCompletedTaskCount(),
+                getPendingTaskCount(),
+                getOverdueTaskCount(),
+                getCompletionRate()
         );
     }
-    
+
+    // ==================== DISPLAY ====================
+
+    /**
+     * Display all tasks in a formatted manner.
+     */
     @Override
     public String toString() {
+
         if (tasks.isEmpty()) {
-            return "Your todo list is empty.";
+            return "\n========== YOUR TODO LIST ==========\n" +
+                   "Your todo list is currently empty.\n" +
+                   "====================================";
         }
-        
+
         StringBuilder sb = new StringBuilder();
-        sb.append("=== YOUR TODO LIST ===\n");
-        
+
+        sb.append("\n========== YOUR TODO LIST ==========\n");
+
         for (int i = 0; i < tasks.size(); i++) {
-            sb.append(tasks.get(i).toString());
-            if (i < tasks.size() - 1) {
-                sb.append("\n\n");
-            }
+
+            sb.append("\nTask #")
+              .append(i + 1)
+              .append("\n");
+
+            sb.append(tasks.get(i));
+
+            sb.append("\n-----------------------------------");
         }
-        
+
+        sb.append("\nTotal Tasks: ")
+          .append(getTotalTaskCount());
+
+        sb.append("\n====================================");
+
         return sb.toString();
     }
 }
